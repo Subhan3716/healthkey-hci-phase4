@@ -6,25 +6,28 @@
   const code = page.children.find(n => n.name === 'S-06 Share Code / QR');
   if (!review || !code) throw new Error('Review or code screen not found');
 
+  const summaryText = review.findOne(n => n.type === 'TEXT' && n.characters.startsWith('Summary (1), medicines'));
+  if (summaryText) summaryText.characters = 'Summary · 3 medicines · allergy · report';
+
   const editButton = review.findOne(n => n.name === 'Button · Edit selected records');
   if (editButton) {
     editButton.name = 'Button · Edit';
     editButton.x = 260;
-    editButton.y = 412;
+    editButton.y = 367;
     editButton.resize(70, 48);
     editButton.fills = [];
     const label = editButton.findOne(n => n.type === 'TEXT');
     label.characters = 'Edit';
     label.name = 'Edit label';
-    label.y = 28;
+    label.y = 14;
     label.resize(42, 20);
   }
   const compactEdit = review.findOne(n => n.name === 'Button · Edit');
   if (compactEdit) {
-    compactEdit.y = 412;
+    compactEdit.y = 367;
     compactEdit.resize(70, 48);
     compactEdit.fills = [];
-    compactEdit.findOne(n => n.type === 'TEXT').y = 28;
+    compactEdit.findOne(n => n.type === 'TEXT').y = 14;
   }
 
   const card = code.findOne(n => n.name === 'Give this code to the doctor card');

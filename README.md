@@ -2,6 +2,12 @@
 
 Patient-controlled medical-record sharing prototype for three Phase 3 tasks:
 
+**Live app:** https://subhan3716.github.io/healthkey-hci-phase4/
+
+**Figma design:** https://www.figma.com/design/VhzB8pvRgiXaf3kgL396kX/CS3014-Phase-4---HealthKey-High-Fidelity-Prototype?node-id=1-152
+
+**Figma prototype:** https://www.figma.com/proto/VhzB8pvRgiXaf3kgL396kX/CS3014-Phase-4---HealthKey-High-Fidelity-Prototype?node-id=1-152
+
 - T1: select records, review scope and expiry, and create a temporary code.
 - T2: enter the code, read a selected-only summary, and open a report preview.
 - T3: confirm a dependent and prepare a share with explicit patient approval.
