@@ -1,0 +1,57 @@
+# HealthKey — CS3014 HCI Phase 4
+
+Patient-controlled medical-record sharing prototype for three Phase 3 tasks:
+
+- T1: select records, review scope and expiry, and create a temporary code.
+- T2: enter the code, read a selected-only summary, and open a report preview.
+- T3: confirm a dependent and prepare a share with explicit patient approval.
+
+## Run locally
+
+No build step or account is required. From this repository folder, run:
+
+```bash
+python -m http.server 8765
+```
+
+Open `http://localhost:8765/`. On Windows, `py -m http.server 8765` also works.
+
+For screenshots of empty, loading, error and offline states, open `http://localhost:8765/?demo=1` and use the *Demo scenarios* controls. The normal task flows are available without this query parameter.
+
+## Demo route
+
+1. On Home, select **Start New Share**. Choose records and continue.
+2. On **Review Before Sharing**, confirm recipient, duration and patient approval. Approval starts unchecked.
+3. Create the code. The QR represents the same code. In this front-end demonstration, scanning displays the code; enter it in the doctor view on the same browser/device.
+4. Use **Doctor access demo** on Home, enter the code, and open the selected-only summary and original-report preview.
+5. Open **Profile**, select the dependent, then **Prepare share** to test caregiver approval.
+6. Open **Active Shares** to revoke access. Entering a revoked code shows the recovery screen.
+
+## Technology and data
+
+- Front end: semantic HTML, CSS, JavaScript.
+- Storage: browser `localStorage`; no server or real cross-device exchange.
+- Data: synthetic academic demonstration records only. Do not enter real patient information.
+- All 14 Phase 3 screen IDs are retained; navigation and core flows are implemented.
+- No passwords, API keys or credentials are included.
+
+The QR is generated using [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator), Copyright © Kazuhiko Arase, MIT license. The interface uses [Inter](https://fonts.google.com/specimen/Inter) with a system-font fallback.
+
+## Feature status
+
+| Feature | Status |
+| --- | --- |
+| Three core task flows, back navigation, record selection, approval and code generation | Working in one browser |
+| Code expiry, invalid-code and revoke checks | Working in local demo storage |
+| Current, past and allergy labels; individual report selection | Working |
+| Empty/loading/error/offline scenario views | Demonstrable via `?demo=1` |
+| Cross-device code exchange, real medical file upload, account authentication | Not built; requires a back end |
+| Urdu language selection | Partial preview on Accessibility screen; full translation not built |
+
+## Group
+
+- M Subhan Ahmad (24F-0633): group leader, integration and report review.
+- Fatima Mobasher (24F-3018): clinical-content review and design critique coordination.
+- Wania Khurram (24F-0751): caregiver and accessibility review and user-check coordination.
+
+The final report records verified Phase 4 contributions after the group reviews the implementation.
