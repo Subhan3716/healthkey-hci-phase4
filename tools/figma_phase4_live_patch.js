@@ -10,13 +10,21 @@
   if (editButton) {
     editButton.name = 'Button · Edit';
     editButton.x = 260;
-    editButton.y = 415;
-    editButton.resize(70, 40);
+    editButton.y = 412;
+    editButton.resize(70, 48);
+    editButton.fills = [];
     const label = editButton.findOne(n => n.type === 'TEXT');
     label.characters = 'Edit';
     label.name = 'Edit label';
-    label.y = 12;
+    label.y = 28;
     label.resize(42, 20);
+  }
+  const compactEdit = review.findOne(n => n.name === 'Button · Edit');
+  if (compactEdit) {
+    compactEdit.y = 412;
+    compactEdit.resize(70, 48);
+    compactEdit.fills = [];
+    compactEdit.findOne(n => n.type === 'TEXT').y = 28;
   }
 
   const card = code.findOne(n => n.name === 'Give this code to the doctor card');
