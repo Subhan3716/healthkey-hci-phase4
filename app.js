@@ -14,10 +14,10 @@
     past:[{name:'Glimepiride',detail:'Stopped Jun 2024 · past medicine'}],
     allergies:[{name:'Penicillin',detail:'Rash · moderate · patient reported'}],
     reports:[
-      {id:'r1',name:'HbA1c laboratory report',date:'12 Oct 2026',source:'Uploaded report'},
-      {id:'r2',name:'Lipid profile',date:'08 Sep 2026',source:'Uploaded report'},
-      {id:'r3',name:'Chest X-ray report',date:'17 Aug 2026',source:'Uploaded report'},
-      {id:'r4',name:'Prescription summary',date:'21 Jul 2026',source:'Uploaded document'}
+      {id:'r1',name:'HbA1c laboratory report',date:'12 Oct 2026',source:'Uploaded report',detail:'Sample HbA1c result: 7.1%.',filePath:'assets/demo_reports/ayesha_hba1c.pdf'},
+      {id:'r2',name:'Lipid profile',date:'08 Sep 2026',source:'Uploaded report',detail:'Sample total cholesterol result: 181 mg/dL.',filePath:'assets/demo_reports/ayesha_lipid.pdf'},
+      {id:'r3',name:'Chest X-ray report',date:'17 Aug 2026',source:'Uploaded report',detail:'Sample report: no acute finding recorded.',filePath:'assets/demo_reports/ayesha_xray.pdf'},
+      {id:'r4',name:'Prescription summary',date:'21 Jul 2026',source:'Uploaded document',detail:'Sample list of medicines and doses.',filePath:'assets/demo_reports/ayesha_prescription.pdf'}
     ]
   };
   const dependentClinical = {
@@ -26,29 +26,40 @@
     past:[{name:'Ibuprofen',detail:'Stopped May 2025 · past medicine'}],
     allergies:[],
     reports:[
-      {id:'r1',name:'Blood pressure log',date:'11 Oct 2026',source:'Uploaded report'},
-      {id:'r2',name:'Knee X-ray report',date:'02 Sep 2026',source:'Uploaded report'},
-      {id:'r3',name:'Prescription summary',date:'19 Aug 2026',source:'Uploaded document'},
-      {id:'r4',name:'Clinic visit note',date:'03 Jul 2026',source:'Uploaded document'}
+      {id:'r1',name:'Blood pressure log',date:'11 Oct 2026',source:'Uploaded report',detail:'Sample recorded reading: 132/82 mmHg.',filePath:'assets/demo_reports/rashid_bp.pdf'},
+      {id:'r2',name:'Knee X-ray report',date:'02 Sep 2026',source:'Uploaded report',detail:'Sample report: degenerative changes noted.',filePath:'assets/demo_reports/rashid_xray.pdf'},
+      {id:'r3',name:'Prescription summary',date:'19 Aug 2026',source:'Uploaded document',detail:'Sample current medicines and doses.',filePath:'assets/demo_reports/rashid_prescription.pdf'},
+      {id:'r4',name:'Clinic visit note',date:'03 Jul 2026',source:'Uploaded document',detail:'Sample follow-up visit note.',filePath:'assets/demo_reports/rashid_visit.pdf'}
     ]
   };
-  const recordsFor = id => id==='father' ? dependentClinical : clinical;
-  const defaults = () => ({profile:'ayesha',language:'en',largeText:false,selected:['summary','medicines','allergies','r1'],recipient:'Dr. Hamza',duration:24,approved:false,caregiver:false,shares:[],history:[],doctorCode:'',viewedShare:null,report:'r1',toast:'',dialog:null,scenario:'normal',loading:false,selectionError:'',codeError:'',historyFilter:'all'});
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const seedRecords = () => ({ayesha:copy(clinical),father:copy(dependentClinical)});
+  const defaults = () => ({profile:'ayesha',language:'en',largeText:false,selected:['summary','medicines','allergies','r1'],recipient:'Dr. Hamza',duration:24,approved:false,caregiver:false,shares:[],history:[],doctorCode:'',viewedShare:null,doctorVerifiedCode:null,report:'r1',toast:'',dialog:null,scenario:'normal',loading:false,selectionError:'',codeError:'',historyFilter:'all',records:seedRecords(),editorCategory:'allergies',editorIndex:null,editorOpen:false,editorError:''});
   let s;
   try { s = {...defaults(),...JSON.parse(localStorage.getItem(STORE)||'{}')}; } catch { s=defaults(); }
+  if(!s.records || !s.records.ayesha || !s.records.father) s.records=seedRecords();
+  for(const id of ['ayesha','father']) for(const key of ['conditions','medicines','past','allergies','reports']) if(!Array.isArray(s.records[id][key])) s.records[id][key]=[];
+  for(const [id,seed] of Object.entries({ayesha:clinical,father:dependentClinical})) for(const report of s.records[id].reports){const original=seed.reports.find(r=>r.id===report.id&&r.name===report.name);if(original){if(!report.detail)report.detail=original.detail;if(!report.filePath)report.filePath=original.filePath}}
+  const recordsFor = id => s.records[id] || s.records.ayesha;
+  const snapshotFor = (id,selected) => {
+    const d=recordsFor(id),has=key=>selected.includes(key);
+    return {conditions:has('summary')?copy(d.conditions):[],medicines:has('medicines')?copy(d.medicines):[],past:has('past')?copy(d.past):[],allergies:has('allergies')?copy(d.allergies):[],reports:copy(d.reports.filter(r=>has(r.id)))};
+  };
+  for(const sh of s.shares) if(!sh.records) sh.records=snapshotFor(sh.profile,sh.selected);
   let route = (location.hash.match(/S-\d\d/)||[])[0] || 'S-01';
   const page = document.getElementById('app');
-  const persist = () => { try { const {toast,dialog,loading,selectionError,codeError,...saved}=s; localStorage.setItem(STORE,JSON.stringify(saved)); } catch {} };
+  const persist = () => { try { const {toast,dialog,loading,selectionError,codeError,...saved}=s; localStorage.setItem(STORE,JSON.stringify(saved)); return true; } catch { return false; } };
   const set = (partial,redraw=true) => { Object.assign(s,partial);persist();if(redraw)render(); };
-  const go = (target) => {route=target;location.hash=target;window.scrollTo(0,0);render();};
+  const go = (target) => {s.toast='';route=target;location.hash=target;window.scrollTo(0,0);render();};
   const toast = (msg) => {s.toast=msg;render();setTimeout(()=>{if(s.toast===msg){s.toast='';render();}},3200)};
   const profile = () => profiles.find(p=>p.id===s.profile)||profiles[0];
   const activeShares = () => s.shares.filter(x=>!x.revoked && new Date(x.expires)>new Date());
   const currentShare = () => s.viewedShare ? s.shares.find(x=>x.code===s.viewedShare) : activeShares()[0];
   const header = (id,title,back='S-01',right='') => `<header class="topbar"><button class="back" data-go="${back}" aria-label="Go back">‹</button><div class="topbar-title"><span class="topbar-sub">${id} · HEALTHKEY</span>${title}</div>${right}</header>`;
   const nav = (active='Home') => `<nav class="nav" aria-label="Main navigation">${[['Home','S-01','⌂'],['Profile','S-02','◉'],['Shares','S-07','⇄'],['Share','S-03','＋']].map(([label,id,icon])=>`<button data-go="${id}" class="${label===active?'active':''}" ${label===active?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${icon}</span>${label}</button>`).join('')}</nav>`;
-  const button = (label,action,kind='',extra='') => `<button class="button ${kind}" data-action="${action}" ${extra}>${label}</button>`;
+  const button = (label,action,kind='',extra='') => `<button type="button" class="button ${kind}" data-action="${action}" ${extra}>${label}</button>`;
   const card = (title,body,more='') => `<section class="card"><div class="card-header"><h3>${title}</h3>${more}</div>${body}</section>`;
+  const editCard = (category,title,body) => `<button class="card edit-card" data-edit-category="${category}" aria-label="Edit ${title}"><span class="card-header"><strong>${title}</strong><span class="edit-hint">Edit ›</span></span><span class="card-detail">${body}</span></button>`;
   const banner = (body,kind='') => `<div class="banner ${kind}">${body}</div>`;
   const step = n => `<div class="stepbar" aria-label="Sharing step ${n} of 3">${[1,2,3].map(i=>`<span class="${i<=n?'done':''}"></span>`).join('')}</div>`;
   const empty = (symbol,title,detail,action='') => `<div class="center"><div class="empty-illustration" aria-hidden="true">${symbol}</div><h2 class="page-title">${title}</h2><p class="lead">${detail}</p>${action}</div>`;
@@ -61,18 +72,27 @@
     ['summary','Health summary'],['medicines',`Current medicines (${recordsFor(s.profile).medicines.length})`],['past',`Past medicines (${recordsFor(s.profile).past.length})`],['allergies',`Allergies & reactions (${recordsFor(s.profile).allergies.length})`],
     ...recordsFor(s.profile).reports.map(r=>[r.id,r.name])
   ].filter(([id])=>s.selected.includes(id)).map(([,v])=>v);
+  const categoryNames={allergies:'Allergies & reactions',medicines:'Current medicines',past:'Past medicines',conditions:'Conditions',reports:'Reports & prescriptions'};
+  const dateText = date => /^\d{4}-\d\d-\d\d$/.test(date||'') ? new Date(`${date}T12:00:00`).toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'}) : (date||'Date not recorded');
+  const dateInput = date => {if(/^\d{4}-\d\d-\d\d$/.test(date||''))return date;const parsed=new Date(date);return Number.isNaN(parsed.getTime())?'':parsed.toISOString().slice(0,10)};
+  const recordDetail = (item,category) => category==='reports' ? `${dateText(item.date)} · ${item.source||'Patient entered'}` : (item.detail||'No details added');
+  const recordEditor = () => {
+    const category=categoryNames[s.editorCategory]?s.editorCategory:'allergies', items=recordsFor(s.profile)[category],editing=s.editorOpen,existing=s.editorIndex===null?null:items[s.editorIndex];
+    const form=editing?`<form id="record-form" class="record-form"><h2 class="section-title">${existing?'Edit':'Add'} ${category==='reports'?'report':'record'}</h2><div class="field"><label for="record-name">${category==='reports'?'Report title':category==='medicines'||category==='past'?'Medicine name':category==='conditions'?'Condition name':'Allergy name'}</label><input id="record-name" name="name" maxlength="100" required value="${E(existing?.name||'')}" placeholder="${category==='allergies'?'e.g. Penicillin':category==='medicines'?'e.g. Metformin':'Enter a clear name'}"></div>${category==='reports'?`<div class="field"><label for="record-date">Report date</label><input id="record-date" type="date" name="date" required value="${E(dateInput(existing?.date))}"></div><div class="field"><label for="record-source">Source</label><input id="record-source" name="source" maxlength="80" value="${E(existing?.source||'Patient entered')}" placeholder="e.g. City Lab"></div><div class="field"><label for="record-detail">Report summary</label><textarea id="record-detail" name="detail" rows="3" maxlength="500" placeholder="A short summary of this demo report">${E(existing?.detail||'')}</textarea></div><div class="field"><label for="record-file">Attach a sample PDF or image (optional, max 800 KB)</label><input id="record-file" type="file" name="file" accept="application/pdf,image/png,image/jpeg"><span class="field-hint">Stored in this browser for the demo. ${existing?.fileData?'An attachment is saved; choosing another replaces it.':''}</span></div>`:`<div class="field"><label for="record-detail">${category==='allergies'?'Reaction, severity and source':category==='medicines'?'Dose and frequency':category==='past'?'Dose and stop date':'Details and date'}</label><textarea id="record-detail" name="detail" rows="3" maxlength="300" required placeholder="Add clear details">${E(existing?.detail||'')}</textarea></div>`}${s.editorError?banner(E(s.editorError),'error'):''}<div class="footer-actions"><button class="button" type="submit">Save record</button>${button('Cancel','cancel-record','secondary')}</div></form>`:'';
+    return footer(`<p class="eyebrow">Patient records · demo data</p><h1 class="page-title">My Health Records</h1><p class="lead">Viewing ${E(profile().full)}. Add or edit sample records before sharing. Changes stay in this browser.</p><div class="category-tabs" role="group" aria-label="Record categories">${Object.entries(categoryNames).map(([key,label])=>`<button data-edit-category="${key}" class="${category===key?'selected':''}" aria-pressed="${category===key}">${label}</button>`).join('')}</div><h2 class="section-title">${categoryNames[category]}</h2>${items.length?items.map((item,i)=>`<div class="card record-item"><div><strong>${E(item.name)}</strong><p>${E(recordDetail(item,category))}</p></div><div class="record-actions"><button class="link" data-edit-index="${i}" aria-label="Edit ${E(item.name)}">Edit</button><button class="link danger-link" data-delete-index="${i}" aria-label="Delete ${E(item.name)}">Delete</button></div></div>`).join(''):empty('＋','Nothing recorded yet','Add a sample record to make this section visible in the patient summary.')}<div class="footer-actions">${!editing?button('Add '+(category==='reports'?'report':'record'),'add-record'):''}${button('Back to Home','home','secondary')}</div>${form}`,'Home');
+  };
   const contents = {
     'S-01': () => {
       const d=recordsFor(s.profile);
-      const allergy=d.allergies.length?`<p><strong>${E(d.allergies[0].name)}</strong></p><p>${E(d.allergies[0].detail)}</p>`:'<p><strong>Not recorded</strong></p><p>Do not assume there are no known allergies.</p>';
-      return footer(`<p class="eyebrow">Doctor-ready health summary</p><h1 class="page-title">Good day, ${E(profile().name)}</h1><p class="lead">Keep your key health facts ready for your next appointment.</p><div class="row" style="margin-bottom:16px"><span class="pill">Active profile: ${E(profile().full)}</span><button class="link" data-go="S-14">Language & text size</button></div>${banner('Only records you select will be shared. Every share has an expiry and can be revoked.')}${card('Allergies & reactions',allergy)}${card('Current medicines',`<p><strong>${d.medicines.length} active medicines</strong></p><p>${E(d.medicines.map(x=>x.name).join(', '))}</p>`)}${card('Conditions',`<p>${E(d.conditions.map(x=>x.name).join(' · '))}</p>`)}<div class="footer-actions">${button('Start New Share','start-share')}${button('Doctor access demo','doctor-view','secondary')}</div><h2 class="section-title">Your records</h2>${card('Reports & prescriptions',`<p>${d.reports.length} dated documents · latest: ${E(d.reports[0].name)}, ${E(d.reports[0].date)}</p><button class="link" data-go="S-04">Choose records to share</button>`)}`, 'Home');
+      return footer(`<p class="eyebrow">Doctor-ready health summary</p><h1 class="page-title">Good day, ${E(profile().name)}</h1><p class="lead">Keep your key health facts ready for your next appointment.</p><div class="row" style="margin-bottom:16px"><span class="pill">Active profile: ${E(profile().full)}</span><button class="link" data-go="S-14">Language & text size</button></div>${banner('Only records you select will be shared. Every share has an expiry and can be revoked.')}<p class="small">Tap a record card to add or edit sample information.</p>${editCard('allergies','Allergies & reactions',d.allergies.length?E(d.allergies.map(x=>`${x.name} · ${x.detail}`).join('; ')):'Not recorded · status unknown')}${editCard('medicines','Current medicines',d.medicines.length?E(`${d.medicines.length} active · ${d.medicines.map(x=>x.name).join(', ')}`):'No current medicines recorded')}${editCard('conditions','Conditions',d.conditions.length?E(d.conditions.map(x=>x.name).join(' · ')):'No conditions recorded')}${editCard('past','Past medicines',d.past.length?E(d.past.map(x=>x.name).join(', ')):'No past medicines recorded')}<div class="footer-actions">${button('Start New Share','start-share')}${button('Doctor access demo','doctor-view','secondary')}</div><h2 class="section-title">Your records</h2>${editCard('reports','Reports & prescriptions',d.reports.length?E(`${d.reports.length} dated documents · latest: ${d.reports[0].name}, ${dateText(d.reports[0].date)}`):'No reports added')}`, 'Home');
     },
+    'S-15': recordEditor,
     'S-02': () => footer(`<p class="eyebrow">Caregiver task · T3</p><h1 class="page-title">Profile & dependents</h1><p class="lead">Confirm whose records you are viewing before preparing a share.</p>${profiles.map(p=>`<button class="profile-option ${s.profile===p.id?'selected':''}" data-profile="${p.id}" aria-pressed="${s.profile===p.id}"><strong>${E(p.full)}</strong><span>${p.role} · ${p.relationship}${s.profile===p.id?' · Active profile':''}</span></button>`).join('')}${banner('Caregiver-prepared shares require the patient’s explicit approval before a code is created.','warning')}<div class="footer-actions">${button('Prepare share for '+E(profile().name),'caregiver-share')}${button('Language & accessibility','accessibility','secondary')}</div>`, 'Profile'),
     'S-03': () => footer(`<p class="eyebrow">Controlled access</p><h1 class="page-title">Share records</h1><p class="lead">Send only the medical information needed for this consultation.</p>${card('Create a temporary share',`<p>Choose records, review them and set a clear expiry before creating a code.</p><div class="spacer"></div>${button('New Temporary Share','start-share')}`)}${card('Manage access',`<div class="stack"><button class="link" data-go="S-07">Active shares (${activeShares().length})</button><button class="link" data-go="S-09">Access history</button></div>`)}${banner('Doctor access is read-only. You can stop an active share at any time.')}`, 'Share'),
     'S-04': () => {
       if(s.scenario==='loading')return footer(`${step(1)}<h1 class="page-title">Choose What to Share</h1>${[1,2,3,4].map(()=>`<div class="card"><div class="skeleton" style="width:62%"></div><div class="skeleton" style="width:90%"></div></div>`).join('')}`,'Share');
       if(s.scenario==='error')return footer(empty('!','Records could not load','Your selection was kept. Check your connection and try again.',button('Try again','reset-scenario')),'Share');
-      if(s.scenario==='empty')return footer(empty('＋','No records yet','Add health details before creating a share.',button('Go to Home','home')),'Share');
+      if(s.scenario==='empty')return footer(empty('＋','No records yet','Add health details before creating a share.',`<button class="button" data-go="S-15">Add records</button>`),'Share');
       const d=recordsFor(s.profile);
       const allergyHint=d.allergies.length?`${d.allergies[0].name} · ${d.allergies[0].detail}`:'Not recorded; this does not mean no known allergies';
       const checks=[['summary','Health summary','Conditions and key medical facts · patient entered'],['medicines',`Current medicines (${d.medicines.length})`,'Only medicines marked current'],['past',`Past medicines (${d.past.length})`,'Stopped medicine; clearly labelled as past'],['allergies',`Allergies & reactions (${d.allergies.length})`,allergyHint]];
@@ -90,18 +110,17 @@
       if(s.scenario==='loading')return `<main class="content"><h1 class="page-title">Patient Summary</h1>${[1,2,3,4].map(()=>`<div class="card"><div class="skeleton"></div><div class="skeleton" style="width:70%"></div></div>`).join('')}${demo()}</main>`;
       if(s.scenario==='error')return `<main class="content">${empty('!','Summary could not load','Your code was kept. Try again or ask the patient for a new share.',button('Try again','reset-scenario'))}${demo()}</main>`;
       if(s.scenario==='empty')return `<main class="content">${empty('◌','No shared records','The patient has not selected any information for this code.',button('Enter another code','retry-code'))}${demo()}</main>`;
-      if(!sh||sh.revoked||new Date(sh.expires)<=new Date())return contents['S-11']();
-      const d=recordsFor(sh.profile);
+      if(!sh||s.doctorVerifiedCode!==sh.code||sh.revoked||new Date(sh.expires)<=new Date())return contents['S-11']();
+      const d=sh.records;
       const chosen=id=>sh.selected.includes(id);
-      const report=d.reports.find(r=>sh.selected.includes(r.id));
-      const allergy=d.allergies.length?`<p><strong>${E(d.allergies[0].name)}</strong></p><p>${E(d.allergies[0].detail)}</p>`:'<p><strong>Not recorded</strong></p><p>Do not assume there are no known allergies.</p>';
-      return `<main class="content"><p class="eyebrow">Doctor view · read only</p><h1 class="page-title">Patient Summary</h1><div class="row" style="margin-bottom:16px"><span class="pill">${E(sh.patient)}</span><span class="pill warning">${remaining(sh.expires)} access left</span></div>${banner('This summary contains only patient-approved records. Verify clinical decisions against original sources.')}${chosen('allergies')?card('Allergies & reactions',allergy):''}${chosen('summary')?card('Current conditions',d.conditions.map(x=>`<div class="record"><strong>${E(x.name)}</strong><span class="record-sub">${E(x.detail)}</span></div>`).join('<div class="hr"></div>')):''}${chosen('medicines')?card(`Current medicines (${d.medicines.length})`,d.medicines.map(x=>`<div class="record"><strong>${E(x.name)}</strong><span class="record-sub">${E(x.detail)}</span></div>`).join('<div class="hr"></div>')):''}${chosen('past')?card('Past medicines · stopped',d.past.map(x=>`<p>${E(x.name)} · ${E(x.detail)}</p>`).join('')):''}${report?card('Selected report',`<span class="record-tag">${E(report.source)}</span><p><strong>${E(report.name)}</strong></p><p>${E(report.date)}</p><div class="spacer"></div>${button('Open Original Report','open-report','secondary')}`):''}<div class="footer-actions">${button('Enter another code','retry-code','text')}</div>${demo()}</main>`;
+      const list = items => items.length?items.map(x=>`<div class="record"><strong>${E(x.name)}</strong><span class="record-sub">${E(x.detail||'No details added')}</span></div>`).join('<div class="hr"></div>'):'<p>Not recorded. Ask the patient to confirm.</p>';
+      return `<main class="content"><p class="eyebrow">Doctor view · read only</p><h1 class="page-title">Patient Summary</h1><div class="row" style="margin-bottom:16px"><span class="pill">${E(sh.patient)}</span><span class="pill warning">${remaining(sh.expires)} access left</span></div>${banner('This summary contains only patient-approved records. Verify clinical decisions against original sources.')}${chosen('allergies')?card('Allergies & reactions',list(d.allergies)):''}${chosen('summary')?card('Current conditions',list(d.conditions)):''}${chosen('medicines')?card(`Current medicines (${d.medicines.length})`,list(d.medicines)):''}${chosen('past')?card('Past medicines · stopped',list(d.past)):''}${d.reports.map(r=>card('Selected report',`<span class="record-tag">${E(r.source||'Patient entered')}</span><p><strong>${E(r.name)}</strong></p><p>${E(dateText(r.date))}</p>${r.detail?`<p>${E(r.detail)}</p>`:''}<div class="spacer"></div><button class="button secondary" data-open-report="${E(r.id)}">Open Original Report</button>`)).join('')}<div class="footer-actions">${button('Enter another code','retry-code','text')}</div>${demo()}</main>`;
     },
-    'S-13': () => {const sh=currentShare();const r=recordsFor(sh?.profile).reports.find(x=>x.id===s.report && sh?.selected.includes(x.id));if(!sh||sh.revoked||new Date(sh.expires)<=new Date()||!r)return contents['S-11']();return `<main class="content"><p class="eyebrow">Original source</p><h1 class="page-title">${E(r.name)}</h1>${banner('Demo document: sample content only. Confirm the original uploaded file in a real clinical workflow.','warning')}${card('Report details',`<p><strong>Date:</strong> ${E(r.date)}</p><p><strong>Source:</strong> ${E(r.source)}</p><p><strong>Patient:</strong> ${E(sh.patient)}</p>`)}${card('Sample preview',`<p>${r.name==='HbA1c laboratory report'?'HbA1c: 7.1%':'Preview details are not included in this demo.'}</p><p>Academic demonstration data; no real patient record is stored.</p>`)}${button('Back to patient summary','summary','secondary')}${demo()}</main>`;},
+    'S-13': () => {const sh=currentShare();const r=sh?.records?.reports.find(x=>x.id===s.report);if(!sh||s.doctorVerifiedCode!==sh.code||sh.revoked||new Date(sh.expires)<=new Date()||!r)return contents['S-11']();const safeFile=/^data:(application\/pdf|image\/png|image\/jpeg);base64,/.test(r.fileData||''),safePath=/^assets\/demo_reports\/[a-z0-9_-]+\.pdf$/.test(r.filePath||''),url=safeFile?r.fileData:safePath?r.filePath:'';const preview=`<p>${E(r.detail||'No report summary added.')}</p>${url?`<div class="spacer"></div><a class="button secondary" href="${E(url)}" target="_blank" rel="noopener">Open sample document</a>`:'<p class="small">No file is attached to this report.</p>'}`;return `<main class="content"><p class="eyebrow">Original source</p><h1 class="page-title">${E(r.name)}</h1>${banner('Sample record for this academic demo. Confirm clinical decisions against original sources.','warning')}${card('Report details',`<p><strong>Date:</strong> ${E(dateText(r.date))}</p><p><strong>Source:</strong> ${E(r.source||'Patient entered')}</p><p><strong>Patient:</strong> ${E(sh.patient)}</p>`)}${card('Sample preview',preview)}${button('Back to patient summary','summary','secondary')}${demo()}</main>`;},
     'S-14': () => footer(`<p class="eyebrow">Personal preferences</p><h1 class="page-title">Language & Accessibility</h1><p class="lead">Choose a comfortable reading size and language.</p>${card('Text size',`<div class="range"><button data-text-size="normal" class="${!s.largeText?'selected':''}">Standard</button><button data-text-size="large" class="${s.largeText?'selected':''}">Larger text</button></div><p style="margin-top:10px">Changes apply immediately to the app.</p>`)}${card('Language',`<div class="range"><button data-language="en" class="${s.language==='en'?'selected':''}">English</button><button data-language="ur" class="${s.language==='ur'?'selected':''}">اردو</button></div><p style="margin-top:10px">${s.language==='ur'?'صحت کا خلاصہ · ریکارڈ شیئر کریں':'Health summary · Share records'}</p>`)}${banner('Controls have visible labels, keyboard focus and large touch targets.')}${button('Back to Home','home','secondary')}`,'Profile')
   };
-  const backs={'S-02':'S-01','S-03':'S-01','S-04':'S-03','S-05':'S-04','S-06':'S-05','S-07':'S-03','S-08':'S-07','S-09':'S-07','S-10':'S-01','S-11':'S-10','S-12':'S-10','S-13':'S-12','S-14':'S-01'};
-  const titles={'S-01':'Home','S-02':'Profile & Dependents','S-03':'Share','S-04':'Choose What to Share','S-05':'Review Before Sharing','S-06':'Share Code / QR','S-07':'Active Shares','S-08':'Revoke Access','S-09':'Access History','S-10':'Doctor: Enter Code','S-11':'Expired / Invalid Code','S-12':'Doctor: Patient Summary','S-13':'Open Original Report','S-14':'Language & Accessibility'};
+  const backs={'S-02':'S-01','S-03':'S-01','S-04':'S-03','S-05':'S-04','S-06':'S-05','S-07':'S-03','S-08':'S-07','S-09':'S-07','S-10':'S-01','S-11':'S-10','S-12':'S-10','S-13':'S-12','S-14':'S-01','S-15':'S-01'};
+  const titles={'S-01':'Home','S-02':'Profile & Dependents','S-03':'Share','S-04':'Choose What to Share','S-05':'Review Before Sharing','S-06':'Share Code / QR','S-07':'Active Shares','S-08':'Revoke Access','S-09':'Access History','S-10':'Doctor: Enter Code','S-11':'Expired / Invalid Code','S-12':'Doctor: Patient Summary','S-13':'Open Original Report','S-14':'Language & Accessibility','S-15':'My Health Records'};
   function render(){
     if(!contents[route]) route='S-01';
     const special=['S-10','S-11','S-12','S-13'].includes(route);
@@ -111,6 +130,13 @@
   }
   function act(action){
     if(action==='home')return go('S-01');if(action==='start-share'){set({caregiver:s.profile==='father',approved:false,selectionError:''},false);return go('S-04')}
+    if(action==='add-record')return set({editorOpen:true,editorIndex:null,editorError:''});
+    if(action==='cancel-record')return set({editorOpen:false,editorIndex:null,editorError:''});
+    if(action==='delete-record-confirm'){
+      const items=recordsFor(s.profile)[s.editorCategory],removed=items[s.pendingDeleteIndex];
+      if(removed){items.splice(s.pendingDeleteIndex,1);if(s.editorCategory==='reports')s.selected=s.selected.filter(id=>id!==removed.id)}
+      set({dialog:null,pendingDeleteIndex:null,editorOpen:false,editorIndex:null});return toast('Record deleted from this browser. Existing shares keep their original snapshot.');
+    }
     if(action==='caregiver-share'){set({caregiver:true,approved:false},false);return go('S-04')}
     if(action==='doctor-view')return go('S-10');if(action==='accessibility')return go('S-14');
     if(action==='review'){if(!s.selected.length){set({selectionError:'Choose at least one record before continuing.'});return}set({selectionError:''},false);return go('S-05')}
@@ -118,7 +144,7 @@
       if(!s.recipient.trim())return set({selectionError:'Enter the doctor or clinic name.'});
       if(!s.approved)return set({selectionError:'Confirm patient approval before creating a code.'});
       const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let raw='';const random=new Uint8Array(6);crypto.getRandomValues(random);random.forEach(v=>raw+=chars[v%chars.length]);const code=raw.slice(0,3)+'-'+raw.slice(3);
-      const share={code,patient:profile().full,profile:s.profile,recipient:s.recipient.trim(),selected:[...s.selected],created:new Date().toISOString(),expires:new Date(Date.now()+s.duration*3600000).toISOString(),revoked:false};
+      const share={code,patient:profile().full,profile:s.profile,recipient:s.recipient.trim(),selected:[...s.selected],records:snapshotFor(s.profile,s.selected),created:new Date().toISOString(),expires:new Date(Date.now()+s.duration*3600000).toISOString(),revoked:false};
       s.shares.push(share);s.history.push({action:'created',code,recipient:share.recipient,at:clock()});set({approved:false,selectionError:'',viewedShare:code},false);return go('S-06');
     }
     if(action==='copy-code'){const c=s.shares.find(x=>x.code===s.viewedShare)?.code;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>toast('Code copied. Share it only with your doctor.'),()=>toast('Select and copy the code shown above.'));return}
@@ -127,17 +153,21 @@
     if(action==='verify-code'){
       const code=s.doctorCode.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6)return set({codeError:'Enter the six letters and numbers from the patient’s code.'});
       const sh=s.shares.find(x=>x.code.replace('-','')===code);if(!sh||sh.revoked||new Date(sh.expires)<=new Date())return go('S-11');
-      s.viewedShare=sh.code;s.history.push({action:'viewed',code:sh.code,recipient:sh.recipient,at:clock()});set({codeError:''},false);return go('S-12');
+      s.viewedShare=sh.code;s.doctorVerifiedCode=sh.code;s.history.push({action:'viewed',code:sh.code,recipient:sh.recipient,at:clock()});set({codeError:''},false);return go('S-12');
     }
-    if(action==='retry-code'){set({doctorCode:'',codeError:''},false);return go('S-10')}
-    if(action==='open-report'){const sh=currentShare();s.report=sh?.selected.find(x=>x.startsWith('r'))||'r1';persist();return go('S-13')}
+    if(action==='retry-code'){set({doctorCode:'',codeError:'',doctorVerifiedCode:null},false);return go('S-10')}
+    if(action==='open-report'){const sh=currentShare();s.report=sh?.records?.reports[0]?.id||'r1';persist();return go('S-13')}
     if(action==='summary')return go('S-12');if(action==='reset-scenario')return set({scenario:'normal'});
     if(action==='dialog-close')return set({dialog:null});
   }
   page.addEventListener('click',e=>{
     const goTarget=e.target.closest('[data-go]');if(goTarget){go(goTarget.dataset.go);return}
     const action=e.target.closest('[data-action]');if(action){act(action.dataset.action);return}
-    const prof=e.target.closest('[data-profile]');if(prof){set({profile:prof.dataset.profile,caregiver:prof.dataset.profile==='father',selected:['summary','medicines','allergies','r1'],approved:false});return}
+    const category=e.target.closest('[data-edit-category]');if(category){set({editorCategory:category.dataset.editCategory,editorOpen:false,editorIndex:null,editorError:''},false);return go('S-15')}
+    const edit=e.target.closest('[data-edit-index]');if(edit){set({editorIndex:Number(edit.dataset.editIndex),editorOpen:true,editorError:''});return}
+    const del=e.target.closest('[data-delete-index]');if(del){const item=recordsFor(s.profile)[s.editorCategory][Number(del.dataset.deleteIndex)];set({pendingDeleteIndex:Number(del.dataset.deleteIndex),dialog:{title:'Delete this record?',body:`Remove ${item?.name||'this record'} from this browser? Existing shares keep the details that were approved when created.`,action:'delete-record-confirm'}});return}
+    const report=e.target.closest('[data-open-report]');if(report){s.report=report.dataset.openReport;persist();go('S-13');return}
+    const prof=e.target.closest('[data-profile]');if(prof){const id=prof.dataset.profile,first=recordsFor(id).reports[0]?.id;set({profile:id,caregiver:id==='father',selected:['summary','medicines','allergies',first].filter(Boolean),approved:false});return}
     const dur=e.target.closest('[data-duration]');if(dur){set({duration:Number(dur.dataset.duration)});return}
     const rv=e.target.closest('[data-revoke]');if(rv){set({viewedShare:rv.dataset.revoke},false);go('S-08');return}
     const fil=e.target.closest('[data-filter]');if(fil){set({historyFilter:fil.dataset.filter});return}
@@ -147,6 +177,34 @@
   });
   page.addEventListener('change',e=>{const t=e.target;if(t.dataset.select){const a=new Set(s.selected);t.checked?a.add(t.dataset.select):a.delete(t.dataset.select);set({selected:[...a],selectionError:''});}if(t.dataset.approve!==undefined)set({approved:t.checked,selectionError:''});});
   page.addEventListener('input',e=>{const t=e.target;if(t.name==='recipient'){s.recipient=t.value;persist()}if(t.name==='code'){s.doctorCode=t.value.toUpperCase();s.codeError='';persist();}});
+  page.addEventListener('submit',async e=>{
+    if(e.target.id!=='record-form')return;
+    e.preventDefault();
+    const form=e.target,field=name=>form.elements.namedItem(name),category=s.editorCategory;
+    const name=field('name').value.trim(),detail=field('detail').value.trim();
+    if(!name || (category!=='reports'&&!detail)){set({editorError:'Enter a name and the requested details before saving.'});return}
+    const items=recordsFor(s.profile)[category],old=s.editorIndex===null?null:items[s.editorIndex];
+    let item=category==='reports'?{id:old?.id||`r-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name,date:field('date').value,source:field('source').value.trim()||'Patient entered',detail,fileData:old?.fileData||'',fileName:old?.fileName||'',filePath:old?.filePath||''}:{name,detail};
+    if(category==='reports'){
+      if(!item.date){set({editorError:'Choose the report date before saving.'});return}
+      const file=field('file').files[0];
+      if(file){
+        if(!['application/pdf','image/png','image/jpeg'].includes(file.type)||file.size>800*1024){set({editorError:'Choose a PDF, PNG or JPEG under 800 KB.'});return}
+        try{item.fileData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('File read failed'));reader.readAsDataURL(file)});item.fileName=file.name}catch{set({editorError:'The attachment could not be read. Try another file.'});return}
+      }
+    }
+    const previousItems=copy(items),previousSelected=[...s.selected];
+    if(old)items[s.editorIndex]=item;else items.push(item);
+    if(category==='reports'&&!s.selected.includes(item.id))s.selected.push(item.id);
+    if(!persist()){
+      s.records[s.profile][category]=previousItems;
+      s.selected=previousSelected;
+      set({editorError:'This browser has no space for another attachment. Try a smaller file or remove an unused sample record.'});
+      return;
+    }
+    set({editorOpen:false,editorIndex:null,editorError:''});
+    toast('Record saved. Review what is selected before sharing.');
+  });
   window.addEventListener('hashchange',()=>{const next=(location.hash.match(/S-\d\d/)||[])[0];if(next&&next!==route){route=next;render()}});
   render();
 })();

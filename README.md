@@ -28,17 +28,18 @@ For screenshots of empty, loading, error and offline states, open `http://localh
 
 ## Demo route
 
-1. On Home, select **Start New Share**. Choose records and continue.
-2. On **Review Before Sharing**, confirm recipient, duration and patient approval. Approval starts unchecked.
-3. Create the code. The QR represents the same code. In this front-end demonstration, scanning displays the code; enter it in the doctor view on the same browser/device.
-4. Use **Doctor access demo** on Home, enter the code, and open the selected-only summary and original-report preview.
-5. Open **Profile**, select the dependent, then **Prepare share** to test caregiver approval.
-6. Open **Active Shares** to revoke access. Entering a revoked code shows the recovery screen.
+1. On Home, tap any medical card to add, edit or delete a sample allergy, medicine, condition or report. Changes remain in this browser. You can attach a sample PDF, PNG or JPEG under 800 KB to a report.
+2. Select **Start New Share**. Choose records and continue.
+3. On **Review Before Sharing**, confirm recipient, duration and patient approval. Approval starts unchecked.
+4. Create the code. The QR represents the same code. In this front-end demonstration, scanning displays the code; enter it in the doctor view on the same browser/device.
+5. Use **Doctor access demo** on Home, enter the code, and open the selected-only summary. Each selected report has its own original-report view and may open an attached sample document.
+6. Open **Profile**, select the dependent, then **Prepare share** to test caregiver approval.
+7. Open **Active Shares** to revoke access. Entering a revoked code shows the recovery screen.
 
 ## Technology and data
 
 - Front end: semantic HTML, CSS, JavaScript.
-- Storage: browser `localStorage`; no server or real cross-device exchange.
+- Storage: browser `localStorage`; there is no server or real cross-device exchange. Clearing browser storage removes edits and shares. Attachments are limited to 800 KB because they also live in browser storage.
 - Data: synthetic academic demonstration records only. Ayesha and Rashid have separate sample histories; Rashid's unrecorded allergy status is labelled as unknown. Do not enter real patient information.
 - All 14 Phase 3 screen IDs are retained; navigation and core flows are implemented.
 - No passwords, API keys or credentials are included.
@@ -51,9 +52,11 @@ The QR is generated using [`qrcode-generator`](https://github.com/kazuhikoarase/
 | --- | --- |
 | Three core task flows, back navigation, record selection, approval and code generation | Working in one browser |
 | Code expiry, invalid-code and revoke checks | Working in local demo storage |
-| Current, past and allergy labels; individual report selection | Working |
+| Add, edit and delete local sample records; optional small report attachment; individual report selection | Working in one browser |
+| Doctor summary reflects only the approved records at the time a code was created | Working in one browser |
+| Seeded sample report documents | Eight synthetic PDFs in `assets/demo_reports/` |
 | Empty/loading/error/offline scenario views | Demonstrable via `?demo=1` |
-| Cross-device code exchange, real medical file upload, account authentication | Not built; requires a back end |
+| Cross-device code exchange, server-stored medical files, account authentication | Not built; requires a back end |
 | Urdu language selection | Partial preview on Accessibility screen; full translation not built |
 
 ## Group
@@ -63,3 +66,5 @@ The QR is generated using [`qrcode-generator`](https://github.com/kazuhikoarase/
 - Wania Khurram (24F-0751): caregiver and accessibility review and user-check coordination.
 
 The final report records verified Phase 4 contributions after the group reviews the implementation.
+
+The Figma Play prototype is a screen-to-screen design demonstration. Record typing and local storage are part of the coded app linked above.
