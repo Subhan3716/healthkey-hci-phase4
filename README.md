@@ -37,7 +37,7 @@ For screenshots of empty, loading, error and offline states, open `http://localh
 
 - Front end: semantic HTML, CSS, JavaScript.
 - Storage: browser `localStorage`; no server or real cross-device exchange.
-- Data: synthetic academic demonstration records only. Do not enter real patient information.
+- Data: synthetic academic demonstration records only. Ayesha and Rashid have separate sample histories; Rashid's unrecorded allergy status is labelled as unknown. Do not enter real patient information.
 - All 14 Phase 3 screen IDs are retained; navigation and core flows are implemented.
 - No passwords, API keys or credentials are included.
 
