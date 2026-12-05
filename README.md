@@ -22,6 +22,8 @@ python -m http.server 8765
 
 Open `http://localhost:8765/`. On Windows, `py -m http.server 8765` also works.
 
+To verify dependent-record isolation, approval, doctor scope and revocation, run `node tests/profile_isolation.test.js` from this folder.
+
 For screenshots of empty, loading, error and offline states, open `http://localhost:8765/?demo=1` and use the *Demo scenarios* controls. The normal task flows are available without this query parameter.
 
 ## Demo route
