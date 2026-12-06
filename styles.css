@@ -3,3 +3,23 @@
 .qr{width:164px;height:164px;display:grid;grid-template-columns:1fr;grid-template-rows:1fr;place-items:center;margin:12px auto;background:#fff;padding:8px;border:1px solid var(--border);border-radius:8px}.qr svg{width:100%;height:100%}
 .card p,.banner,.link,.field>label{font-size:14px}
 .edit-card{display:block;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:88px}.edit-card:hover,.edit-card:focus-visible{border-color:var(--primary);background:#FAFEFE}.edit-card .card-header{align-items:center;font-size:15px}.edit-hint{font-size:12px;font-weight:800;color:var(--primary)}.card-detail{display:block;margin-top:9px;font-size:13px;color:var(--muted);line-height:1.4}.category-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}.category-tabs button{flex:none;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:99px;background:#fff;color:var(--primary-deep);font-size:12px;font-weight:700}.category-tabs button.selected{background:var(--primary);border-color:var(--primary);color:#fff}.record-item{display:flex;align-items:center;justify-content:space-between;gap:10px}.record-item strong{font-size:14px}.record-item p{margin-top:4px}.record-actions{display:flex;gap:2px;flex:none}.record-actions .link{min-width:44px}.danger-link{color:var(--error)}.record-form{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:18px}.record-form .section-title{margin-top:0}.field textarea{width:100%;min-height:90px;border:1.5px solid #8BA3A9;border-radius:11px;background:#fff;color:var(--ink);padding:10px 13px;font:inherit;resize:vertical}.field textarea:focus-visible{outline:3px solid #EEA94F;outline-offset:2px}
+
+/* HealthKey button hover fix */
+
+.button.secondary:hover:not(:disabled) {
+    background: var(--primary-tint);
+    color: var(--primary-deep);
+    border-color: var(--primary);
+}
+
+.button.text:hover:not(:disabled) {
+    background: var(--primary-tint);
+    color: var(--primary-deep);
+    border-color: transparent;
+}
+
+.button.danger:hover:not(:disabled) {
+    background: #861E25;
+    border-color: #861E25;
+    color: #FFFFFF;
+}
