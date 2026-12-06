@@ -45,6 +45,20 @@
     const d=recordsFor(id),has=key=>selected.includes(key);
     return {conditions:has('summary')?copy(d.conditions):[],medicines:has('medicines')?copy(d.medicines):[],past:has('past')?copy(d.past):[],allergies:has('allergies')?copy(d.allergies):[],reports:copy(d.reports.filter(r=>has(r.id)))};
   };
+  const ensureDoctorDemo = () => {
+    if (s.shares.length) return;
+    const selected = ['summary','medicines','allergies','r1'];
+    const share = {
+      code:'7K4-P9Q', patient:'Ayesha Malik', profile:'ayesha',
+      recipient:'Dr. Hamza', selected,
+      records:snapshotFor('ayesha',selected),
+      created:new Date().toISOString(),
+      expires:new Date(Date.now()+24*3600000).toISOString(),
+      revoked:false, demo:true
+    };
+    s.shares.push(share);
+    s.history.push({action:'created',code:share.code,recipient:share.recipient,at:clock()});
+  };
   for(const sh of s.shares) if(!sh.records) sh.records=snapshotFor(sh.profile,sh.selected);
   let route = (location.hash.match(/S-\d\d/)||[])[0] || 'S-01';
   const page = document.getElementById('app');
@@ -138,7 +152,13 @@
       set({dialog:null,pendingDeleteIndex:null,editorOpen:false,editorIndex:null});return toast('Record deleted from this browser. Existing shares keep their original snapshot.');
     }
     if(action==='caregiver-share'){set({caregiver:true,approved:false},false);return go('S-04')}
-    if(action==='doctor-view')return go('S-10');if(action==='accessibility')return go('S-14');
+    if(action==='doctor-view'){
+      ensureDoctorDemo();
+      const active=activeShares()[0];
+      set({doctorCode:active?.code||'',codeError:''},false);
+      return go('S-10');
+    }
+    if(action==='accessibility')return go('S-14');
     if(action==='review'){if(!s.selected.length){set({selectionError:'Choose at least one record before continuing.'});return}set({selectionError:''},false);return go('S-05')}
     if(action==='create-share'){
       if(!s.recipient.trim())return set({selectionError:'Enter the doctor or clinic name.'});

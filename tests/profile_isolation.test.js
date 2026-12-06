@@ -39,6 +39,14 @@ const trigger = (type, dataset, extra = {}) => {
 const click = (key, value) => trigger('click', { [key]: value });
 const state = () => JSON.parse(saved.get('healthkey-phase4-v1'));
 
+click('action', 'doctor-view');
+assert.equal(state().shares[0].code, '7K4-P9Q');
+trigger('input', {}, { name: 'code', value: '7K4-P9Q' });
+click('action', 'verify-code');
+assert(page.innerHTML.includes('Ayesha Malik'));
+assert(page.innerHTML.includes('HbA1c laboratory report'));
+click('go', 'S-01');
+
 click('go', 'S-02');
 click('profile', 'father');
 click('go', 'S-01');
@@ -57,7 +65,7 @@ click('action', 'create-share');
 assert(page.innerHTML.includes('Confirm patient approval'));
 trigger('change', { approve: '' }, { checked: true });
 click('action', 'create-share');
-const share = state().shares[0];
+const share = state().shares.find(x => x.profile === 'father');
 assert.equal(share.profile, 'father');
 assert.equal(share.patient, 'Rashid Malik');
 
