@@ -23,3 +23,143 @@
     border-color: #861E25;
     color: #FFFFFF;
 }
+
+/* HealthKey: Global Larger Text Fix */
+
+.shell.large-text {
+    font-size: 20px;
+}
+
+.shell.large-text .page-title {
+    font-size: 31.25px;
+}
+
+.shell.large-text .brand {
+    font-size: 27.5px;
+}
+
+.shell.large-text .topbar-title,
+.shell.large-text .section-title {
+    font-size: 21.25px;
+}
+
+.shell.large-text .card h3,
+.shell.large-text .edit-card .card-header {
+    font-size: 18.75px;
+}
+
+.shell.large-text .lead,
+.shell.large-text .card p,
+.shell.large-text .banner,
+.shell.large-text .button,
+.shell.large-text .link,
+.shell.large-text .field > label,
+.shell.large-text .check-row strong,
+.shell.large-text .record-title,
+.shell.large-text .record-item strong,
+.shell.large-text .dialog p {
+    font-size: 17.5px;
+}
+
+.shell.large-text .card-detail,
+.shell.large-text .toast {
+    font-size: 16.25px;
+}
+
+.shell.large-text .label,
+.shell.large-text .small,
+.shell.large-text .topbar-action,
+.shell.large-text .field-hint,
+.shell.large-text .field-error,
+.shell.large-text .check-row small,
+.shell.large-text .nav button,
+.shell.large-text .record-sub,
+.shell.large-text .profile-option span,
+.shell.large-text .demo-controls,
+.shell.large-text .category-tabs button,
+.shell.large-text .edit-hint {
+    font-size: 15px;
+}
+
+.shell.large-text .eyebrow,
+.shell.large-text .topbar-sub,
+.shell.large-text .meta,
+.shell.large-text .pill,
+.shell.large-text .offline-top {
+    font-size: 13.75px;
+}
+
+.shell.large-text .record-tag {
+    font-size: 12.5px;
+}
+
+.shell.large-text .nav-icon {
+    font-size: 22.5px;
+    line-height: 1.2;
+}
+
+.shell.large-text .back,
+.shell.large-text .icon-button {
+    font-size: 28.75px;
+}
+
+.shell.large-text .dialog h2 {
+    font-size: 25px;
+}
+
+.shell.large-text .code {
+    font-size: 41.25px;
+}
+
+.shell.large-text .empty-illustration {
+    font-size: 42.5px;
+}
+
+.shell.large-text .range button,
+.shell.large-text .profile-option strong,
+.shell.large-text input,
+.shell.large-text select,
+.shell.large-text textarea {
+    font-size: 20px;
+}
+
+.shell.large-text .topbar {
+    height: auto;
+    min-height: 68px;
+    padding-block: 8px;
+}
+
+.shell.large-text .nav {
+    height: auto;
+    min-height: 70px;
+}
+
+.shell.large-text .nav button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-block: 6px;
+}
+
+.shell.large-text .button,
+.shell.large-text .range button,
+.shell.large-text .topbar-action {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.shell.large-text .row,
+.shell.large-text .button-row,
+.shell.large-text .range,
+.shell.large-text .record-item {
+    flex-wrap: wrap;
+}
+
+.shell.large-text .range button {
+    min-width: 0;
+    padding: 8px;
+}
+
+.shell.large-text .dialog {
+    max-height: 90dvh;
+    overflow-y: auto;
+}
